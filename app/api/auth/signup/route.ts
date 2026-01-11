@@ -20,6 +20,12 @@ export async function POST(request: Request) {
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email,
       password,
+      options: {
+        data: {
+          name,
+          organization_name: organizationName,
+        },
+      },
     });
 
     if (authError) {
@@ -39,35 +45,6 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { success: false, error: 'Kullanıcı oluşturulamadı' },
         { status: 400 }
-      );
-    }
-
-    const userId = authData.user.id;
-
-    const { data: functionResult, error: functionError } = await supabase.rpc('signup_user', {
-      p_user_id: userId,
-      p_email: email,
-      p_name: name,
-      p_organization_name: organizationName,
-    });
-
-    if (functionError) {
-      console.error('Function error:', functionError);
-      let errorMessage = functionError.message || 'Database hatası';
-      if (functionError.message?.includes('duplicate')) {
-        errorMessage = 'Bu kullanıcı zaten kayıtlı. Lütfen giriş yapın.';
-      }
-      return NextResponse.json(
-        { success: false, error: errorMessage },
-        { status: 500 }
-      );
-    }
-
-    if (!functionResult?.success) {
-      console.error('Function returned error:', functionResult?.error);
-      return NextResponse.json(
-        { success: false, error: functionResult?.error || 'Kayıt başarısız' },
-        { status: 500 }
       );
     }
 
