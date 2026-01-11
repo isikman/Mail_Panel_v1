@@ -38,6 +38,21 @@ export const authService = {
     };
   },
 
+  async signup(email: string, password: string, name: string, organizationName: string) {
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          name,
+          organization_name: organizationName,
+        },
+      },
+    });
+
+    return { data, error };
+  },
+
   async login(email: string, password: string): Promise<User | null> {
     const { data, error } = await supabase.auth.signInWithPassword({
       email,

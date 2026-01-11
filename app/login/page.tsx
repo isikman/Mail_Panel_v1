@@ -57,30 +57,26 @@ export default function LoginPage() {
     setIsSignupLoading(true);
 
     try {
-      const response = await fetch('/api/auth/signup', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: signupEmail,
-          password: signupPassword,
-          name: signupName,
-          organizationName: signupOrgName,
-        }),
-      });
+      const { data, error } = await authService.signup(signupEmail, signupPassword, signupName, signupOrgName);
 
-      const data = await response.json();
+      if (error) {
+        toast.error(error.message || 'Kayıt sırasında bir hata oluştu');
+        setIsSignupLoading(false);
+        return;
+      }
 
-      if (data.success) {
+      if (data?.user) {
         toast.success('Kayıt başarılı! Giriş yapılıyor...');
         await authService.login(signupEmail, signupPassword);
         setTimeout(() => {
           window.location.href = '/kisi-bul';
         }, 100);
       } else {
-        toast.error(data.error || 'Kayıt sırasında bir hata oluştu');
+        toast.error('Kayıt sırasında bir hata oluştu');
         setIsSignupLoading(false);
       }
     } catch (error) {
+      console.error('Signup error:', error);
       toast.error('Kayıt sırasında bir hata oluştu');
       setIsSignupLoading(false);
     }
