@@ -1,0 +1,161 @@
+import { User, Organization, Contact, Campaign, EmailHistory, WebhookConfig, AppState } from './types';
+
+export const mockOrganization: Organization = {
+  id: 'org-1',
+  name: 'Acme Corp',
+  domain: 'acme.com',
+  plan: 'professional',
+  linkedinCredits: 5000,
+  mailCredits: 10000,
+  createdAt: new Date('2024-01-01').toISOString(),
+};
+
+export const mockUser: User = {
+  id: 'user-1',
+  email: 'demo@acme.com',
+  name: 'Demo User',
+  organizationId: 'org-1',
+  role: 'admin',
+  createdAt: new Date('2024-01-01').toISOString(),
+};
+
+export const mockContacts: Contact[] = [
+  {
+    id: 'contact-1',
+    organizationId: 'org-1',
+    firstName: 'Ahmet',
+    lastName: 'Yılmaz',
+    email: 'ahmet.yilmaz@example.com',
+    company: 'Tech Solutions Ltd',
+    title: 'CTO',
+    phone: '+90 555 123 4567',
+    linkedinUrl: 'https://linkedin.com/in/ahmetyilmaz',
+    tags: ['tech', 'decision-maker'],
+    notes: 'Met at conference 2024',
+    createdAt: new Date('2024-11-15').toISOString(),
+    updatedAt: new Date('2024-11-15').toISOString(),
+  },
+  {
+    id: 'contact-2',
+    organizationId: 'org-1',
+    firstName: 'Ayşe',
+    lastName: 'Demir',
+    email: 'ayse.demir@example.com',
+    company: 'Digital Marketing Pro',
+    title: 'Marketing Director',
+    phone: '+90 555 234 5678',
+    linkedinUrl: 'https://linkedin.com/in/aysedemir',
+    tags: ['marketing', 'warm-lead'],
+    notes: 'Interested in our platform',
+    createdAt: new Date('2024-11-20').toISOString(),
+    updatedAt: new Date('2024-11-20').toISOString(),
+  },
+  {
+    id: 'contact-3',
+    organizationId: 'org-1',
+    firstName: 'Mehmet',
+    lastName: 'Kaya',
+    email: 'mehmet.kaya@example.com',
+    company: 'Startup Hub',
+    title: 'Founder & CEO',
+    tags: ['startup', 'hot-lead'],
+    createdAt: new Date('2024-12-01').toISOString(),
+    updatedAt: new Date('2024-12-01').toISOString(),
+  },
+];
+
+export const mockCampaigns: Campaign[] = [
+  {
+    id: 'campaign-1',
+    organizationId: 'org-1',
+    name: 'Q4 Product Launch',
+    status: 'active',
+    recurrence: 'one-off',
+    subject: 'Introducing Our New Platform',
+    contentType: 'html',
+    content: '<h1>Hello!</h1><p>We are excited to introduce our new platform...</p>',
+    audienceFilters: ['tech', 'decision-maker'],
+    attachments: [],
+    scheduledAt: new Date('2024-12-15T09:00:00').toISOString(),
+    createdAt: new Date('2024-12-01').toISOString(),
+    updatedAt: new Date('2024-12-01').toISOString(),
+  },
+  {
+    id: 'campaign-2',
+    organizationId: 'org-1',
+    name: 'Weekly Newsletter',
+    status: 'active',
+    recurrence: 'weekly',
+    subject: 'This Week in Tech',
+    contentType: 'text',
+    content: 'Weekly updates from our team...',
+    contactIds: ['contact-1', 'contact-2'],
+    attachments: [],
+    lastSentAt: new Date('2024-12-05').toISOString(),
+    createdAt: new Date('2024-11-01').toISOString(),
+    updatedAt: new Date('2024-12-05').toISOString(),
+  },
+  {
+    id: 'campaign-3',
+    organizationId: 'org-1',
+    name: 'Partnership Outreach',
+    status: 'paused',
+    recurrence: 'one-off',
+    subject: 'Collaboration Opportunity',
+    contentType: 'text',
+    content: 'We would love to explore partnership opportunities...',
+    audienceFilters: ['startup'],
+    attachments: [],
+    createdAt: new Date('2024-11-15').toISOString(),
+    updatedAt: new Date('2024-11-20').toISOString(),
+  },
+];
+
+export const mockEmailHistory: EmailHistory[] = [
+  {
+    id: 'history-1',
+    organizationId: 'org-1',
+    campaignId: 'campaign-2',
+    recipientCount: 2,
+    status: 'sent',
+    webhookUrl: 'https://hook.make.com/example',
+    sentAt: new Date('2024-12-05T10:00:00').toISOString(),
+  },
+  {
+    id: 'history-2',
+    organizationId: 'org-1',
+    campaignId: 'campaign-1',
+    recipientCount: 5,
+    status: 'sent',
+    webhookUrl: 'https://hook.make.com/example',
+    sentAt: new Date('2024-12-01T14:30:00').toISOString(),
+  },
+  {
+    id: 'history-3',
+    organizationId: 'org-1',
+    recipientCount: 1,
+    status: 'failed',
+    webhookUrl: 'https://hook.make.com/invalid',
+    errorMessage: 'Webhook endpoint returned 404',
+    sentAt: new Date('2024-11-28T11:15:00').toISOString(),
+  },
+];
+
+export const mockWebhookConfig: WebhookConfig = {
+  organizationId: 'org-1',
+  webhookUrl: 'https://hook.make.com/your-webhook-id',
+  webhookSecret: '',
+  isActive: true,
+  lastTestedAt: new Date('2024-12-01').toISOString(),
+  lastTestStatus: 'success',
+};
+
+export const initialMockState: AppState = {
+  currentUser: mockUser,
+  organizations: [mockOrganization],
+  contacts: mockContacts,
+  campaigns: mockCampaigns,
+  emailHistory: mockEmailHistory,
+  webhookConfigs: [mockWebhookConfig],
+  leadSearchResults: [],
+};
