@@ -22,10 +22,22 @@ export async function POST(request: Request) {
       password,
     });
 
-    if (authError || !authData.user) {
+    if (authError) {
       console.error('Signup auth error:', authError);
+      let errorMessage = authError.message || 'Kayıt başarısız';
+      if (authError.message?.includes('already registered')) {
+        errorMessage = 'Bu e-posta adresi zaten kullanılıyor';
+      }
       return NextResponse.json(
-        { success: false, error: authError?.message || 'Kayıt başarısız' },
+        { success: false, error: errorMessage },
+        { status: 400 }
+      );
+    }
+
+    if (!authData.user) {
+      console.error('No user returned from signup');
+      return NextResponse.json(
+        { success: false, error: 'Kullanıcı oluşturulamadı' },
         { status: 400 }
       );
     }
@@ -41,8 +53,12 @@ export async function POST(request: Request) {
 
     if (functionError) {
       console.error('Function error:', functionError);
+      let errorMessage = functionError.message || 'Database hatası';
+      if (functionError.message?.includes('duplicate')) {
+        errorMessage = 'Bu kullanıcı zaten kayıtlı. Lütfen giriş yapın.';
+      }
       return NextResponse.json(
-        { success: false, error: 'Kayıt sırasında bir hata oluştu' },
+        { success: false, error: errorMessage },
         { status: 500 }
       );
     }
