@@ -28,16 +28,9 @@ export default function LoginPage() {
     setIsLoginLoading(true);
 
     try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: loginEmail, password: loginPassword }),
-      });
+      const user = await authService.login(loginEmail, loginPassword);
 
-      const data = await response.json();
-
-      if (data.success) {
-        await authService.login(loginEmail, loginPassword);
+      if (user) {
         toast.success('Giriş başarılı!');
         setTimeout(() => {
           window.location.href = '/kisi-bul';
@@ -57,22 +50,32 @@ export default function LoginPage() {
     setIsSignupLoading(true);
 
     try {
-      const { data, error } = await authService.signup(signupEmail, signupPassword, signupName, signupOrgName);
+      const response = await fetch('/api/auth/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: signupEmail,
+          password: signupPassword,
+          name: signupName,
+          organizationName: signupOrgName
+        }),
+      });
 
-      if (error) {
-        toast.error(error.message || 'Kayıt sırasında bir hata oluştu');
-        setIsSignupLoading(false);
-        return;
-      }
+      const result = await response.json();
 
-      if (data?.user) {
+      if (result.success) {
         toast.success('Kayıt başarılı! Giriş yapılıyor...');
-        await authService.login(signupEmail, signupPassword);
-        setTimeout(() => {
-          window.location.href = '/kisi-bul';
-        }, 100);
+        const user = await authService.login(signupEmail, signupPassword);
+        if (user) {
+          setTimeout(() => {
+            window.location.href = '/kisi-bul';
+          }, 100);
+        } else {
+          toast.error('Giriş yapılamadı, lütfen tekrar deneyin');
+          setIsSignupLoading(false);
+        }
       } else {
-        toast.error('Kayıt sırasında bir hata oluştu');
+        toast.error(result.error || 'Kayıt sırasında bir hata oluştu');
         setIsSignupLoading(false);
       }
     } catch (error) {

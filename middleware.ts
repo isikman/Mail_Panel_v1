@@ -1,26 +1,19 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
 
 export async function middleware(request: NextRequest) {
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  );
+  const isAuthPage = request.nextUrl.pathname.startsWith('/login');
 
-  const accessToken = request.cookies.get('sb-uktskdljkotipgtewess-auth-token')?.value;
   let isAuthenticated = false;
 
-  if (accessToken) {
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      isAuthenticated = !!session;
-    } catch (error) {
-      isAuthenticated = false;
-    }
-  }
+  const cookies = request.cookies.getAll();
+  const hasAuthCookie = cookies.some(cookie =>
+    cookie.name.includes('auth-token') || cookie.name.includes('sb-')
+  );
 
-  const isAuthPage = request.nextUrl.pathname.startsWith('/login');
+  if (hasAuthCookie) {
+    isAuthenticated = true;
+  }
 
   if (!isAuthenticated && !isAuthPage) {
     return NextResponse.redirect(new URL('/login', request.url));
