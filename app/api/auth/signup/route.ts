@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { createClient } from '@supabase/supabase-js';
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
 export async function POST(request: Request) {
   try {
@@ -11,6 +14,8 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+
+    const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email,
@@ -27,40 +32,25 @@ export async function POST(request: Request) {
 
     const userId = authData.user.id;
 
-    const { data: orgData, error: orgError } = await supabase
-      .from('organizations')
-      .insert({
-        name: organizationName,
-        domain: email.split('@')[1] || '',
-        plan: 'free',
-        linkedin_credits: 100,
-        mail_credits: 500,
-      })
-      .select()
-      .single();
+    const { data: functionResult, error: functionError } = await supabase.rpc('signup_user', {
+      p_user_id: userId,
+      p_email: email,
+      p_name: name,
+      p_organization_name: organizationName,
+    });
 
-    if (orgError || !orgData) {
-      console.error('Organization creation error:', orgError);
+    if (functionError) {
+      console.error('Function error:', functionError);
       return NextResponse.json(
-        { success: false, error: 'Organizasyon oluşturulamadı' },
+        { success: false, error: 'Kayıt sırasında bir hata oluştu' },
         { status: 500 }
       );
     }
 
-    const { error: userError } = await supabase
-      .from('users')
-      .insert({
-        id: userId,
-        email,
-        name,
-        organization_id: orgData.id,
-        role: 'admin',
-      });
-
-    if (userError) {
-      console.error('User creation error:', userError);
+    if (!functionResult?.success) {
+      console.error('Function returned error:', functionResult?.error);
       return NextResponse.json(
-        { success: false, error: 'Kullanıcı oluşturulamadı' },
+        { success: false, error: functionResult?.error || 'Kayıt başarısız' },
         { status: 500 }
       );
     }
